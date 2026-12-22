@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UreaSense | เครื่องวัดค่ายูเรียจากเอนไซม์ยูรีเอสถั่วพร้า</title>
+    <!-- ฟอนต์ภาษาไทยสวยๆ จาก Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- ไอคอน -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- กราฟ Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        :root {
+            --bg-dark: #0b1120;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --accent-blue: #38bdf8;
+            --accent-emerald: #10b981;
+            --accent-amber: #f59e0b;
+            --accent-rose: #f43f5e;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Prompt', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: radial-gradient(circle at top left, #0f172a, #020617);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* แสงฟุ้งพื้นหลังเพิ่มความล้ำ */
+        .glow-orb {
+            position: fixed;
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            filter: blur(120px);
+            z-index: -1;
+            opacity: 0.25;
+            animation: float 10s infinite alternate;
+        }
+        .orb-1 { background: #38bdf8; top: -100px; left: -100px; }
+        .orb-2 { background: #10b981; bottom: -100px; right: -100px; animation-delay: 2s; }
+
+        @keyframes float {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(40px, 40px); }
+        }
+
+        /* Navbar */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.2rem 8%;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo {
+            font-size: 1.4rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #38bdf8, #10b981);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            margin-left: 25px;
+            transition: 0.3s;
+            font-size: 0.95rem;
+        }
+        .nav-links a:hover { color: var(--accent-blue); }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 5%;
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 3rem 1rem 2rem;
+        }
+        .badge {
+            display: inline-block;
+            padding: 6px 16px;
+            background: rgba(56, 189, 248, 0.15);
+            color: var(--accent-blue);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: 50px;
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+        }
+        .hero h1 {
+            font-size: 2.6rem;
+            line-height: 1.3;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #ffffff 30%, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hero p {
+            color: var(--text-muted);
+            max-width: 750px;
+            margin: 0 auto 2rem;
+            line-height: 1.7;
+            font-size: 1.05rem;
+        }
+
+        /* Glass Card */
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 1.8rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease;
+        }
+
+        /* Control Panel (Arduino) */
+        .control-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        .btn {
+            padding: 12px 24px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.25s;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #0ea5e9, #2563eb);
+            color: white;
+            box-shadow: 0 4px 15px rgba(14, 165, 233, 0.4);
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(14, 165, 233, 0.6); }
+        .btn-outline {
+            background: rgba(255,255,255,0.05);
+            color: var(--text-main);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .btn-outline:hover { background: rgba(255,255,255,0.12); }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 12px;
+            padding: 5px 12px;
+        }
+        .input-group input {
+            background: transparent;
+            border: none;
+            color: white;
+            width: 110px;
+            padding: 8px;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        /* Dashboard Grid */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        @media (max-width: 850px) {
+            .grid-2 { grid-template-columns: 1fr; }
+        }
+
+        /* Kidney Simulator & Gauge */
+        .simulator-box {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        .kidney-icon-wrapper {
+            position: relative;
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 1rem auto;
+            background: rgba(16, 185, 129, 0.15);
+            border: 3px solid var(--accent-emerald);
+            transition: all 0.5s ease;
+        }
+        .pulse-ring {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 2px solid var(--accent-emerald);
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.8; }
+            100% { transform: scale(1.4); opacity: 0; }
+        }
+        .resistance-display {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--accent-blue);
+        }
+        .status-pill {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-weight: 600;
+            margin-top: 10px;
+            font-size: 1.1rem;
+        }
+
+        /* Progress Bar Gauge */
+        .gauge-bar-container {
+            width: 100%;
+            height: 16px;
+            background: linear-gradient(90deg, #10b981 0%, #f59e0b 50%, #f43f5e 100%);
+            border-radius: 20px;
+            position: relative;
+            margin: 1.5rem 0 0.5rem;
+        }
+        .gauge-pointer {
+            position: absolute;
+            top: -6px;
+            left: 5%;
+            width: 10px;
+            height: 28px;
+            background: white;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(255,255,255,0.8);
+            transition: left 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .gauge-labels {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* Info Boxes */
+        .advice-list {
+            list-style: none;
+            margin-top: 1rem;
+        }
+        .advice-list li {
+            background: rgba(255,255,255,0.04);
+            padding: 12px 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border-left: 4px solid var(--accent-blue);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+        .ref-box {
+            margin-top: 1rem;
+            padding: 15px;
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 12px;
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+        .ref-box strong { color: var(--text-main); }
+
+        .disclaimer {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            color: #fcd34d;
+            padding: 12px 18px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            margin-top: 1.5rem;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        /* Team Section (Footer) */
+        .team-section {
+            margin-top: 4rem;
+            padding-top: 3rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.2rem;
+            margin-top: 1.5rem;
+        }
+        .member-card {
+            background: rgba(30, 41, 59, 0.5);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            padding: 1.5rem;
+            text-align: center;
+        }
+        .member-avatar {
+            width: 65px;
+            height: 65px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #38bdf8, #818cf8);
+            margin: 0 auto 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-top: 2rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+
+    <!-- แถบเมนูด้านบน -->
+    <nav>
+        <div class="logo">
+            <i class="fa-solid fa-droplet"></i> UreaSense
+        </div>
+        <div class="nav-links">
+            <a href="#about">ความเป็นมา</a>
+            <a href="#dashboard">จำลองค่าไต</a>
+            <a href="#reference">งานวิจัยอ้างอิง</a>
+            <a href="#team">คณะผู้จัดทำ</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- ส่วนที่ 1: ความเป็นมาของโครงงาน -->
+        <section id="about" class="hero">
+            <span class="badge"><i class="fa-solid fa-flask"></i> โครงงานวิทยาศาสตร์และนวัตกรรม</span>
+            <h1>เครื่องวัดค่ายูเรียจากแถบตรวจเอนไซม์ยูรีเอสถั่วพร้า</h1>
+            <p id="projectBackground">
+                <!-- ข้อความจะถูกดึงมาจากส่วน CONFIG ด้านล่าง เพื่อให้แก้ง่าย -->
+            </p>
+        </section>
+
+        <!-- แถบเชื่อมต่อ Arduino หรือป้อนค่าทดสอบ -->
+        <div class="control-bar">
+            <button class="btn btn-primary" onclick="connectArduino()">
+                <i class="fa-solid fa-plug"></i> เชื่อมต่อ Arduino (USB Serial)
+            </button>
+            <div class="input-group">
+                <span style="color:#94a3b8; font-size:0.85rem;">Ω ทดสอบ:</span>
+                <input type="number" id="manualResistance" placeholder="เช่น 4500">
+                <button class="btn btn-outline" style="padding: 8px 14px;" onclick="analyzeManual()">คำนวณ</button>
+            </div>
+            <button class="btn btn-outline" onclick="simulateRandom(0)">ลองค่า 0%</button>
+            <button class="btn btn-outline" onclick="simulateRandom(25)">ลองค่า 25%</button>
+            <button class="btn btn-outline" onclick="simulateRandom(50)">ลองค่า 50%</button>
+            <button class="btn btn-outline" onclick="simulateRandom(75)">ลองค่า 75%</button>
+        </div>
+
+        <div id="connectionStatus" style="text-align:center; font-size:0.9rem; color:#94a3b8; margin-bottom:1.5rem;">
+            สถานะ: <span style="color:#f59e0b;">● ยังไม่ได้เชื่อมต่อ Arduino (ใช้โหมดจำลองหรือป้อนค่าได้)</span>
+        </div>
+
+        <!-- ส่วนที่ 2: แดชบอร์ดแสดงผลและแบบจำลองไต -->
+        <section id="dashboard" class="grid-2">
+            <!-- กล่องซ้าย: แบบจำลองไต -->
+            <div class="card simulator-box">
+                <h3 style="color:#94a3b8; font-weight:500;">ผลการวิเคราะห์และแบบจำลองไตเบื้องต้น</h3>
+                
+                <div class="kidney-icon-wrapper" id="kidneyWrapper">
+                    <div class="pulse-ring" id="pulseRing"></div>
+                    <i class="fa-solid fa-heart-pulse" id="kidneyIcon" style="font-size: 3.5rem; color: #10b981;"></i>
+                </div>
+
+                <div style="font-size:0.9rem; color:#94a3b8;">ค่าความต้านทานที่วัดได้ (R)</div>
+                <div class="resistance-display"><span id="valResistance">0</span> <span style="font-size:1.2rem;">Ω</span></div>
+                
+                <div style="margin-top:8px; font-size:1.1rem;">
+                    ประมาณความเข้มข้นยูเรีย: <strong id="valPercent" style="color:#38bdf8;">0%</strong>
+                </div>
+
+                <div class="status-pill" id="statusBadge" style="background:rgba(16,185,129,0.2); color:#10b981;">
+                    รอรับข้อมูลการตรวจวัด...
+                </div>
+
+                <!-- แถบเกณฑ์ -->
+                <div class="gauge-bar-container">
+                    <div class="gauge-pointer" id="gaugePointer"></div>
+                </div>
+                <div class="gauge-labels">
+                    <span>0% (ปกติ)</span>
+                    <span>25% (เฝ้าระวัง)</span>
+                    <span>50% (เสี่ยง)</span>
+                    <span>75%+ (สูงมาก)</span>
+                </div>
+            </div>
+
+            <!-- กล่องขวา: กราฟเทียบมาตรฐาน 0, 25, 50, 75% -->
+            <div class="card">
+                <h3 style="margin-bottom: 1rem;"><i class="fa-solid fa-chart-line" style="color:#38bdf8;"></i> กราฟเทียบค่ามาตรฐานการทดลอง</h3>
+                <canvas id="calibrationChart" height="210"></canvas>
+                <p style="font-size:0.85rem; color:#94a3b8; margin-top:1rem;">
+                    * จุดสีแดงจะแสดงตำแหน่งค่าความต้านทานปัจจุบันของคุณ เทียบกับกราฟมาตรฐานที่ทดสอบจากสารละลายยูเรีย 0%, 25%, 50% และ 75%
+                </p>
+            </div>
+        </section>
+
+        <!-- ส่วนที่ 3: แนวโน้ม คำแนะนำเบื้องต้น และงานวิจัยอ้างอิง -->
+        <section id="reference" class="grid-2">
+          <div class="card">
+                <h3><i class="fa-solid fa-book-open" style="color:#a78bfa;"></i> งานวิจัยอ้างอิงและแหล่งที่มา</h3>
+                <div class="ref-box">
+                    <strong>1. การใช้เอนไซม์ยูรีเอส (Urease) ตรวจวัดยูเรีย:</strong><br>
+                    อาศัยหลักการที่เอนไซม์ยูรีเอสจากเมล็ดถั่วพร้า (<i>Canavalia ensiformis</i> / Jack bean) เร่งปฏิกิริยาไฮโดรไลซิสของยูเรียให้ได้แอมโมเนีย (NH<sub>3</sub>) และคาร์บอนไดออกไซด์ (CO<sub>2</sub>) ซึ่งเปลี่ยนค่าการนำไฟฟ้า/ความต้านทานของสารละลายตามความเข้มข้นยูเรีย
+                </div>
+                <div class="ref-box">
+                    <strong>2. ความสัมพันธ์ระหว่างยูเรียในน้ำลาย (SUN) กับโรคไต:</strong><br>
+                    • <strong>Kovalčíková et al. (2018):</strong> <i>Salivary creatinine and urea are higher in an experimental model of acute but not chronic renal disease.</i> PLoS ONE, 13(7), e0200391.<br>
+                    <a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0200391" target="_blank" style="color:#38bdf8; text-decoration:underline;">[อ่านงานวิจัยจาก PLoS ONE]</a>
+                    <br><br>
+                    • <strong>Evans et al. (2017):</strong> <i>Diagnostic Performance of a Saliva Urea Nitrogen Dipstick to Detect Kidney Disease in Malawi.</i> Kidney International Reports (ข้อมูลจาก PubMed).<br>
+                    <a href="https://pubmed.ncbi.nlm.nih.gov/29142958/" target="_blank" style="color:#38bdf8; text-decoration:underline;">[อ่านบทคัดย่อจาก PubMed]</a>
+                    <br><br>
+                    • <strong>Evans et al. (2020):</strong> <i>Diagnostic performance of a point-of-care saliva urea nitrogen dipstick to screen for kidney disease in low-resource settings where serum creatinine is unavailable.</i> BMJ Global Health, 5(5), e002312.<br>
+                    <a href="https://pubmed.ncbi.nlm.nih.gov/32371573/" target="_blank" style="color:#38bdf8; text-decoration:underline;">[อ่านบทคัดย่อจาก PubMed]</a>
+                </div>
+            </div>
+        </section>
+
+        <div class="disclaimer">
+            <i class="fa-solid fa-triangle-exclamation" style="font-size:1.2rem;"></i>
+            <div>
+                <strong>ข้อควรทราบ:</strong> เว็บไซต์นี้เป็นเครื่องมือจำลองเพื่อการศึกษาและคัดกรองเบื้องต้นสำหรับโครงงานวิทยาศาสตร์เท่านั้น <strong>ไม่ใช่การวินิจฉัยทางการแพทย์</strong> หากมีข้อสงสัยหรือความเสี่ยงเกี่ยวกับสุขภาพไต ควรปรึกษาผู้ปกครองหรือแพทย์ผู้เชี่ยวชาญเพื่อตรวจยืนยันทางห้องปฏิบัติการ
+            </div>
+        </div>
+
+        <!-- ส่วนที่ 4: คณะผู้จัดทำและจุดประสงค์ -->
+        <section id="team" class="team-section">
+            <div style="text-align:center;">
+                <h2 style="font-size:1.8rem;">คณะผู้จัดทำโครงงาน</h2>
+                <p id="schoolName" style="color:#38bdf8; margin-top:5px;"></p>
+                <p id="projectPurpose" style="color:#94a3b8; max-width:700px; margin:10px auto 0; line-height:1.6;"></p>
+            </div>
+            <div class="team-grid" id="teamGrid">
+                <!-- รายชื่อจะถูกสร้างอัตโนมัติจาก CONFIG ด้านล่าง -->
+            </div>
+        </section>
+
+        <footer>
+            © 2026 UreaSense Project | พัฒนาเพื่อการศึกษาและการคัดกรองสุขภาพเบื้องต้น
+        </footer>
+    </div>
+
+    <script>
+        /* =========================================================================
+           🔧 ส่วนที่แก้ไขได้ง่ายที่สุด! (CONFIG) - แก้ชื่อ ข้อมูล และค่ามาตรฐานตรงนี้ได้เลย
+           ========================================================================= */
+        const PROJECT_CONFIG = {
+            // 1. แก้ไขความเป็นมาของโครงงาน
+            background: "โรคไตเรื้อรังเป็นปัญหาสุขภาพที่มักไม่แสดงอาการในระยะเริ่มต้น โครงงานนี้จึงพัฒนาเครื่องวัดค่ายูเรียเบื้องต้นจากน้ำลายโดยใช้เอนไซม์ยูรีเอสที่สกัดจากถั่วพร้าซึ่งหาได้ง่ายในท้องถิ่น ทำงานร่วมกับบอร์ด Arduino เพื่อวัดการเปลี่ยนแปลงค่าความต้านทานไฟฟ้า ช่วยให้สามารถคัดกรองแนวโน้มความเสี่ยงได้อย่างสะดวก รวดเร็ว และไม่เจ็บตัว",
+            
+            // 2. แก้ไขชื่อโรงเรียนและจุดประสงค์สั้นๆ
+            school: "โรงเรียนสกลราชวิทยานุกูล จังหวัดสกลนคร",
+            purpose: "จุดประสงค์: เพื่อสร้างนวัตกรรมคัดกรองค่ายูเรียเบื้องต้นจากทรัพยากรธรรมชาติในราคาประหยัด และส่งเสริมให้คนทั่วไปตระหนักถึงการดูแลสุขภาพไตตั้งแต่เนิ่นๆ",
+
+            // 3. แก้ไขรายชื่อคณะผู้จัดทำ (เพิ่มหรือลบได้ตามต้องการ)
+            members: [
+                { name: "นายภัทรพล พลศรีราช", role: "หัวหน้าโครงงาน / พัฒนาแถบตรวจ", icon: "fa-flask" },
+                { name: "นางสาวลักษณพร ขจรธนไพศาล", role: "เขียนโค้ด Arduino & เว็บไซต์", icon: "fa-code" },
+                { name: "นางสาวณัชชา นามเที่ยง", role: "ทดสอบมาตรฐานและเก็บข้อมูล", icon: "fa-chart-pie" }
+            ],
+
+            // 4. ⚠️ สำคัญมาก! แก้ไขค่าความต้านทาน (Ω) ที่คุณวัดได้จริงจากการทดลอง 0, 25, 50, 75%
+            // ตัวอย่างนี้สมมติว่ายิ่งยูเรียเข้มข้นสูง ค่าความต้านทานยิ่งลดลง (ถ้าของคุณเพิ่มขึ้นก็ใส่ตามจริงได้เลย)
+            calibrationData: [
+                { percent: 0,  resistance: 10000 }, // ค่าความต้านทานตอนหยดยูเรีย 0%
+                { percent: 25, resistance: 7200  }, // ค่าความต้านทานตอนหยดยูเรีย 25%
+                { percent: 50, resistance: 4500  }, // ค่าความต้านทานตอนหยดยูเรีย 50%
+                { percent: 75, resistance: 2100  }  // ค่าความต้านทานตอนหยดยูเรีย 75%
+            ]
+        };
+        /* ========================================================================= */
+
+        // นำข้อมูลจาก CONFIG ไปแสดงบนหน้าเว็บ
+        document.getElementById('projectBackground').innerText = PROJECT_CONFIG.background;
+        document.getElementById('schoolName').innerText = PROJECT_CONFIG.school;
+        document.getElementById('projectPurpose').innerText = PROJECT_CONFIG.purpose;
+        
+        const teamGrid = document.getElementById('teamGrid');
+        PROJECT_CONFIG.members.forEach(m => {
+            teamGrid.innerHTML += `
+                <div class="member-card">
+                    <div class="member-avatar"><i class="fa-solid ${m.icon}"></i></div>
+                    <h4>${m.name}</h4>
+                    <p style="color:#94a3b8; font-size:0.85rem; margin-top:4px;">${m.role}</p>
+                </div>
+            `;
+        });
+
+        // สร้างกราฟ Chart.js
+        const ctx = document.getElementById('calibrationChart').getContext('2d');
+        const calChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: PROJECT_CONFIG.calibrationData.map(d => d.percent + '%'),
+                datasets: [
+                    {
+                        label: 'ค่ามาตรฐาน (Ω)',
+                        data: PROJECT_CONFIG.calibrationData.map(d => d.resistance),
+                        borderColor: '#38bdf8',
+                        backgroundColor: 'rgba(56, 189, 248, 0.15)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.35
+                    },
+                    {
+                        label: 'ค่าที่วัดได้ล่าสุด',
+                        data: [null, null, null, null],
+                        pointBackgroundColor: '#f43f5e',
+                        pointBorderColor: '#fff',
+                        pointRadius: 9,
+                        showLine: false
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { labels: { color: '#cbd5e1' } } },
+                scales: {
+                    x: { ticks: { color: '#94a3b8' }, title: { display: true, text: 'ความเข้มข้นยูเรีย (%)', color: '#94a3b8' } },
+                    y: { ticks: { color: '#94a3b8' }, title: { display: true, text: 'ความต้านทาน (Ω)', color: '#94a3b8' } }
+                }
+            }
+        });
+
+        // ฟังก์ชันคำนวณ % ยูเรียจากค่าความต้านทาน (Linear Interpolation)
+        function estimateUreaPercent(r) {
+            const data = [...PROJECT_CONFIG.calibrationData];
+            // ตรวจสอบว่ากราฟเป็นขาลง (R ลดเมื่อ % เพิ่ม) หรือขาขึ้น
+            const isDecreasing = data[0].resistance > data[data.length - 1].resistance;
+
+            if (isDecreasing) {
+                if (r >= data[0].resistance) return 0;
+                if (r <= data[data.length - 1].resistance) return 75;
+                for (let i = 0; i < data.length - 1; i++) {
+                    if (r <= data[i].resistance && r >= data[i+1].resistance) {
+                        const ratio = (data[i].resistance - r) / (data[i].resistance - data[i+1].resistance);
+                        return data[i].percent + ratio * (data[i+1].percent - data[i].percent);
+                    }
+                }
+            } else {
+                if (r <= data[0].resistance) return 0;
+                if (r >= data[data.length - 1].resistance) return 75;
+                for (let i = 0; i < data.length - 1; i++) {
+                    if (r >= data[i].resistance && r <= data[i+1].resistance) {
+                        const ratio = (r - data[i].resistance) / (data[i+1].resistance - data[i].resistance);
+                        return data[i].percent + ratio * (data[i+1].percent - data[i].percent);
+                    }
+                }
+            }
+            return 0;
+        }
+
+        // อัปเดตหน้าจอแสดงผล
+        function updateDashboard(resistance) {
+            const percent = Math.round(estimateUreaPercent(resistance));
+            document.getElementById('valResistance').innerText = Math.round(resistance).toLocaleString();
+            document.getElementById('valPercent').innerText = percent + '%';
+
+            // เลื่อนเข็มเกณฑ์
+            const pointerPos = Math.min(Math.max((percent / 80) * 100, 2), 96);
+            document.getElementById('gaugePointer').style.left = pointerPos + '%';
+
+            const wrapper = document.getElementById('kidneyWrapper');
+            const ring = document.getElementById('pulseRing');
+            const icon = document.getElementById('kidneyIcon');
+            const badge = document.getElementById('statusBadge');
+            const trend = document.getElementById('trendDescription');
+            const adviceList = document.getElementById('adviceList');
+
+            let color, statusText, trendText, advices;
+
+            if (percent < 20) {
+                color = '#10b981'; // เขียว
+                statusText = 'เกณฑ์ปกติ (ความเสี่ยงต่ำ)';
+                trendText = 'ค่ายูเรียที่จำลองได้อยู่ในระดับต่ำ แนวโน้มการทำงานของไตอยู่ในเกณฑ์ปกติจากการคัดกรองเบื้องต้น';
+                advices = [
+                    'ดื่มน้ำสะอาดให้เพียงพอวันละ 6-8 แก้ว',
+                    'รับประทานอาหารครบ 5 หมู่ และหลีกเลี่ยงรสเค็มจัด',
+                    'ออกกำลังกายสม่ำเสมอเพื่อรักษาสุขภาพโดยรวม'
+                ];
+            } else if (percent < 45) {
+                color = '#f59e0b'; // เหลือง
+                statusText = 'เกณฑ์เฝ้าระวัง (เริ่มสูงขึ้น)';
+                trendText = 'ค่ายูเรียเริ่มมีแนวโน้มสูงกว่าปกติเล็กน้อย อาจเกิดจากการดื่มน้ำน้อยหรือการบริโภคอาหารโปรตีนสูง';
+                advices = [
+                    'ลดการรับประทานอาหารที่มีโซเดียมสูง เช่น ของหมักดอง บะหมี่กึ่งสำเร็จรูป',
+                    'ดื่มน้ำสะอาดเพิ่มขึ้นและพักผ่อนให้เพียงพอ',
+                    'สังเกตอาการและทดสอบซ้ำในภายหลัง หากยังไม่ลดลงควรปรึกษาผู้ปกครองหรือแพทย์'
+                ];
+            } else {
+                color = '#f43f5e'; // แดง
+                statusText = 'เกณฑ์เสี่ยงสูง (ควรตรวจสอบเพิ่มเติม)';
+                trendText = 'ค่ายูเรียจำลองอยู่ในระดับสูง มีแนวโน้มความเสี่ยงที่ควรได้รับการตรวจยืนยันอย่างละเอียดในห้องปฏิบัติการ';
+                advices = [
+                    'แนะนำให้แจ้งผู้ปกครองและไปพบแพทย์เพื่อตรวจค่าไต (BUN/Creatinine) ที่ชัดเจน',
+                    'หลีกเลี่ยงการใช้ยาแก้ปวดหรืออาหารเสริมที่ไม่จำเป็นโดยไม่ปรึกษาแพทย์',
+                    'ควบคุมปริมาณเกลือ โซเดียม และโปรตีนตามคำแนะนำของบุคลากรทางการแพทย์'
+                ];
+            }
+
+            wrapper.style.borderColor = color;
+            wrapper.style.background = color + '25';
+            ring.style.borderColor = color;
+            icon.style.color = color;
+            badge.style.color = color;
+            badge.style.background = color + '25';
+            badge.innerText = statusText;
+            trend.innerText = trendText;
+            adviceList.innerHTML = advices.map(a => `<li style="border-left-color:${color}">${a}</li>`).join('');
+
+            // อัปเดตจุดแดงบนกราฟ
+            let nearestIdx = 0;
+            if (percent >= 12.5 && percent < 37.5) nearestIdx = 1;
+            else if (percent >= 37.5 && percent < 62.5) nearestIdx = 2;
+            else if (percent >= 62.5) nearestIdx = 3;
+
+            const newPoint = [null, null, null, null];
+            newPoint[nearestIdx] = resistance;
+            calChart.data.datasets[1].data = newPoint;
+            calChart.update();
+        }
+
+        // โหมดกรอกค่าเอง
+        function analyzeManual() {
+            const val = parseFloat(document.getElementById('manualResistance').value);
+            if (!isNaN(val)) updateDashboard(val);
+        }
+
+        // โหมดกดปุ่มจำลอง 0, 25, 50, 75%
+        function simulateRandom(pct) {
+            const target = PROJECT_CONFIG.calibrationData.find(d => d.percent === pct);
+            if (target) updateDashboard(target.resistance);
+        }
+
+        // เชื่อมต่อ Arduino ผ่าน Web Serial API
+        async function connectArduino() {
+            if (!("serial" in navigator)) {
+                alert("เบราว์เซอร์นี้ไม่รองรับการเชื่อมต่อ Arduino กรุณาใช้ Google Chrome หรือ Microsoft Edge ครับ");
+                return;
+            }
+            try {
+                const port = await navigator.serial.requestPort();
+                await port.open({ baudRate: 9600 }); // ให้ตรงกับ Serial.begin(9600) ใน Arduino
+                document.getElementById('connectionStatus').innerHTML = 
+                    'สถานะ: <span style="color:#10b981;">● เชื่อมต่อ Arduino สำเร็จ (กำลังรับข้อมูล...)</span>';
+
+                const textDecoder = new TextDecoderStream();
+                port.readable.pipeTo(textDecoder.writable);
+                const reader = textDecoder.readable.getReader();
+
+                let buffer = "";
+                while (true) {
+                    const { value, done } = await reader.read();
+                    if (done) break;
+                    buffer += value;
+                    const lines = buffer.split("\n");
+                    buffer = lines.pop();
+                    lines.forEach(line => {
+                        const num = parseFloat(line.trim());
+                        if (!isNaN(num)) updateDashboard(num);
+                    });
+                }
+            } catch (err) {
+                console.error(err);
+                document.getElementById('connectionStatus').innerHTML = 
+                    'สถานะ: <span style="color:#f43f5e;">● การเชื่อมต่อถูกยกเลิกหรือผิดพลาด</span>';
+            }
+        }
+    </script>
+</body>
+</html>
