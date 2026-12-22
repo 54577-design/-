@@ -320,10 +320,11 @@
             padding-top: 3rem;
             border-top: 1px solid rgba(255,255,255,0.1);
         }
-        .team-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 1.2rem;
+       .team-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1.5rem;
             margin-top: 1.5rem;
         }
         .member-card {
@@ -332,6 +333,8 @@
             border-radius: 16px;
             padding: 1.5rem;
             text-align: center;
+            width: 240px; /* ล็อกความกว้างให้ทุกการ์ดเท่ากันเป๊ะ */
+            flex: 0 0 auto;
         }
         .member-avatar {
             width: 65px;
