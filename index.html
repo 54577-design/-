@@ -458,14 +458,22 @@
             </div>
 
             <div class="card">
-                <h3><i class="fa-solid fa-book-open" style="color:#a78bfa;"></i> งานวิจัยอ้างอิงหลักการ</h3>
+              <div class="card">
+                <h3><i class="fa-solid fa-book-open" style="color:#a78bfa;"></i> งานวิจัยอ้างอิงและแหล่งที่มา</h3>
                 <div class="ref-box">
                     <strong>1. การใช้เอนไซม์ยูรีเอส (Urease) ตรวจวัดยูเรีย:</strong><br>
-                    อาศัยหลักการที่เอนไซม์ยูรีเอสจากเมล็ดถั่วพร้า (<i>Canavalia ensiformis</i> / Jack bean) เร่งปฏิกิริยาไฮโดรไลซิสของยูเรียให้ได้แอมโมเนีย ($NH_3$) และคาร์บอนไดออกไซด์ ($CO_2$) ซึ่งเปลี่ยนค่าการนำไฟฟ้า/ความต้านทานของสารละลายตามความเข้มข้นยูเรีย (อ้างอิงหลักการ Biosensor มาตรฐาน)
+                    อาศัยหลักการที่เอนไซม์ยูรีเอสจากเมล็ดถั่วพร้า (<i>Canavalia ensiformis</i> / Jack bean) เร่งปฏิกิริยาไฮโดรไลซิสของยูเรียให้ได้แอมโมเนีย (NH<sub>3</sub>) และคาร์บอนไดออกไซด์ (CO<sub>2</sub>) ซึ่งเปลี่ยนค่าการนำไฟฟ้า/ความต้านทานของสารละลายตามความเข้มข้นยูเรีย
                 </div>
                 <div class="ref-box">
-                    <strong>2. ความสัมพันธ์ระหว่างยูเรียในน้ำลายกับโรคไต:</strong><br>
-                    งานวิจัยทางการแพทย์พบว่าระดับยูเรียในน้ำลาย (Salivary Urea Nitrogen - SUN) มีความสัมพันธ์ไปในทิศทางเดียวกับระดับยูเรียไนโตรเจนในเลือด (BUN) จึงนิยมศึกษาเป็นวิธีคัดกรองเบื้องต้นแบบไม่รุกล้ำ (Non-invasive) เช่น <i>Kovalčíková et al. (2018)</i> และ <i>Evans et al. (2017)</i>
+                    <strong>2. ความสัมพันธ์ระหว่างยูเรียในน้ำลาย (SUN) กับโรคไต:</strong><br>
+                    • <strong>Kovalčíková et al. (2018):</strong> <i>Salivary creatinine and urea are higher in an experimental model of acute but not chronic renal disease.</i> PLoS ONE, 13(7), e0200391.<br>
+                    <a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0200391" target="_blank" style="color:#38bdf8; text-decoration:underline;">[อ่านงานวิจัยจาก PLoS ONE]</a>
+                    <br><br>
+                    • <strong>Evans et al. (2017):</strong> <i>Diagnostic Performance of a Saliva Urea Nitrogen Dipstick to Detect Kidney Disease in Malawi.</i> Kidney International Reports (ข้อมูลจาก PubMed).<br>
+                    <a href="https://pubmed.ncbi.nlm.nih.gov/29142958/" target="_blank" style="color:#38bdf8; text-decoration:underline;">[อ่านบทคัดย่อจาก PubMed]</a>
+                    <br><br>
+                    • <strong>Evans et al. (2020):</strong> <i>Diagnostic performance of a point-of-care saliva urea nitrogen dipstick to screen for kidney disease in low-resource settings where serum creatinine is unavailable.</i> BMJ Global Health, 5(5), e002312.<br>
+                    <a href="https://pubmed.ncbi.nlm.nih.gov/32371573/" target="_blank" style="color:#38bdf8; text-decoration:underline;">[อ่านบทคัดย่อจาก PubMed]</a>
                 </div>
             </div>
         </section>
@@ -507,10 +515,13 @@
             purpose: "จุดประสงค์: เพื่อสร้างนวัตกรรมคัดกรองค่ายูเรียเบื้องต้นจากทรัพยากรธรรมชาติในราคาประหยัด และส่งเสริมให้คนทั่วไปตระหนักถึงการดูแลสุขภาพไตตั้งแต่เนิ่นๆ",
 
             // 3. แก้ไขรายชื่อคณะผู้จัดทำ (เพิ่มหรือลบได้ตามต้องการ)
+            // 3. แก้ไขรายชื่อคณะผู้จัดทำทั้ง 5 คนตรงนี้ได้เลย
             members: [
-                { name: "นาย ก. ตัวอย่างดี", role: "หัวหน้าโครงงาน / พัฒนาแถบตรวจ", icon: "fa-flask" },
-                { name: "นางสาว ข. เก่งมาก", role: "เขียนโค้ด Arduino & เว็บไซต์", icon: "fa-code" },
-                { name: "นาย ค. ขยันเรียน", role: "ทดสอบมาตรฐานและเก็บข้อมูล", icon: "fa-chart-pie" }
+                { name: "นายภัทรพล พลศรีราช", role: "หัวหน้าโครงงาน / พัฒนาแถบตรวจ", icon: "fa-flask" },
+                { name: "นางสาวลักษณพร ขจรธนไพศาล", role: "เขียนโค้ด Arduino & เว็บไซต์", icon: "fa-code" },
+                { name: "นางสาวณัชชา นามเที่ยง", role: "ทดสอบมาตรฐานและเก็บข้อมูล", icon: "fa-chart-pie" },
+                { name: "นางสาวทะเลจันทร์ เดชราช", role: "สืบค้นข้อมูลและงานวิจัยอ้างอิง", icon: "fa-book" },
+                { name: "นางสาวญาณิศา สุวรรณพันธ์", role: "ออกแบบและจัดทำเล่ม/โปสเตอร์", icon: "fa-palette" }
             ],
 
             // 4. ⚠️ สำคัญมาก! แก้ไขค่าความต้านทาน (Ω) ที่คุณวัดได้จริงจากการทดลอง 0, 25, 50, 75%
