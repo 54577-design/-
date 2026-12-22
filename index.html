@@ -325,7 +325,8 @@
             flex-wrap: wrap;
             justify-content: center;
             gap: 1.5rem;
-            margin-top: 1.5rem;
+            max-width: 820px; /* บังคับแถวละไม่เกิน 3 คน */
+            margin: 1.5rem auto 0; /* จัดกึ่งกลางหน้าจอ */
         }
         .member-card {
             background: rgba(30, 41, 59, 0.5);
@@ -333,7 +334,7 @@
             border-radius: 16px;
             padding: 1.5rem;
             text-align: center;
-            width: 240px; /* ล็อกความกว้างให้ทุกการ์ดเท่ากันเป๊ะ */
+            width: 240px;
             flex: 0 0 auto;
         }
         .member-avatar {
